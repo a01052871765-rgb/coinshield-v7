@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e17">
+<title>CoinShield v7 Stable Pro</title>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CoinShield">
+</head>
+<body>
+<div id="app">
+
+  <header class="topbar">
+    <div class="brand">⚡ <span>CoinShield</span> <span class="small">PRO-TRADER v7</span></div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span class="live-pill"><span class="blip"></span>LIVE</span>
+      <div id="modePill" class="mode-pill paper">PAPER</div>
+    </div>
+  </header>
+
+  <div class="risk-banner">
+    ⚠ 이 앱은 투자 조언이나 수익 보장 프로그램이 아닙니다. 자동매매는 손실이 발생할 수 있습니다. 기본값은 모의거래(Paper Trading)이며, 실거래는 직접 2단계 확인을 거쳐야 합니다.
+  </div>
+
+  <main>
+
+    <!-- 대시보드 -->
+    <section id="tab-dashboard" class="tabpage active">
+      <div class="section-title">대시보드</div>
+      <div class="card">
+        <h3>자산 현황</h3>
+        <div class="grid2">
+          <div class="stat"><span class="label">총 평가 자산</span><span class="value" id="dashEquity">-</span></div>
+          <div class="stat"><span class="label">KRW 가용 잔고</span><span class="value" id="dashKrw">-</span></div>
+          <div class="stat"><span class="label">오늘 손익</span><span class="value" id="dashPnl">-</span></div>
+          <div class="stat"><span class="label">오늘 거래 수</span><span class="value" id="dashTradeCount">-</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>자동매매 상태</h3>
+        <div class="row"><span class="k">상태</span><span class="badge info" id="dashState">-</span></div>
+        <div class="row"><span class="k">모드</span><span class="badge" id="dashMode">-</span></div>
+        <div class="row"><span class="k">선택된 코인 수</span><span id="dashSelectedCount">-</span></div>
+        <div class="row"><span class="k">보유 포지션 수</span><span id="dashPositionCount">-</span></div>
+        <div class="row"><span class="k">마지막 시세 갱신</span><span id="dashLastPrice">-</span></div>
+        <div class="row"><span class="k">Self-Healing</span><span class="badge ok" id="dashHealing">-</span></div>
+        <div class="row"><span class="k">패치 필요 여부</span><span class="badge" id="dashPatch">-</span></div>
+      </div>
+      <div class="card">
+        <h3>최근 체결</h3>
+        <div id="dashRecentTrades" class="coin-list"></div>
+      </div>
+      <div class="card">
+        <h3>최근 오류</h3>
+        <div id="dashRecentErrors" class="coin-list"></div>
+      </div>
+    </section>
+
+    <!-- API 연결 -->
+    <section id="tab-connect" class="tabpage">
+      <div class="section-title">API 연결 상태</div>
+      <div class="card">
+        <h3>API 키 / 알림 설정 (폰에서 직접 입력)</h3>
+        <div class="small">이 값들은 서버(앱 내부)에만 저장되며 화면에는 다시 표시되지 않습니다.</div>
+        <label>빗썸 Access Key</label>
+        <input id="cfgAccessKey" type="password" placeholder="입력 후 저장하면 마스킹됩니다">
+        <label>빗썸 Secret Key</label>
+        <input id="cfgSecretKey" type="password" placeholder="입력 후 저장하면 마스킹됩니다">
+        <label>텔레그램 Bot Token</label>
+        <input id="cfgTelegramToken" type="password">
+        <label>텔레그램 Chat ID</label>
+        <input id="cfgTelegramChatId" type="text">
+        <label>관리자 PIN (Live 전환·패치 승인에 필요)</label>
+        <input id="cfgAdminPin" type="password">
+        <button class="btn btn-primary" style="margin-top:12px" onclick="saveConfig()">저장</button>
+        <div id="cfgStatus" class="small" style="margin-top:8px"></div>
+      </div>
+      <div class="card">
+        <div class="row"><span class="k">서버 상태</span><span class="badge ok">정상</span></div>
+        <div class="row"><span class="k">빗썸 인증 상태</span><span class="badge" id="connAuth">확인 필요</span></div>
+        <div class="row"><span class="k">허용 IP 상태</span><span class="badge" id="connIp">확인 필요</span></div>
+        <div class="row"><span class="k">텔레그램 상태</span><span class="badge" id="connTelegram">확인 필요</span></div>
+        <div class="row"><span class="k">Self-Healing</span><span class="badge" id="connHealing">확인 필요</span></div>
+        <button class="btn btn-primary" style="margin-top:12px" onclick="checkConnection()">연결 상태 재확인</button>
+      </div>
+      <div class="disclaimer">
+        빗썸 개발자센터에서 API Key 발급 후 서버 IP를 반드시 "허용 IP"에 등록하세요. 서버 IP가 바뀌면 NotAllowIP 오류가 발생할 수 있습니다. 출금 권한은 절대 켜지 마세요.
+      </div>
+    </section>
+
+    <!-- 수동매매 -->
+    <section id="tab-manual" class="tabpage">
+      <div class="section-title">수동매매</div>
+      <div class="card">
+        <h3>매수/매도</h3>
+        <label>코인 마켓 (예: KRW-BTC)</label>
+        <input id="manualMarket" placeholder="KRW-BTC">
+        <label>가격</label>
+        <input id="manualPrice" type="number" placeholder="현재가">
+        <label>매수금액(KRW) / 매도수량</label>
+        <input id="manualAmount" type="number" placeholder="금액 또는 수량">
+        <div class="btn-row" style="margin-top:12px">
+          <button class="btn btn-primary" onclick="manualOrder('buy')">매수</button>
+          <button class="btn btn-danger" onclick="manualOrder('sell')">매도</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 자동매매 -->
+    <section id="tab-auto" class="tabpage">
+      <div class="section-title">자동매매</div>
+      <div class="card">
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="autoControl('start')">시작</button>
+          <button class="btn btn-outline" onclick="autoControl('pause')">일시정지</button>
+          <button class="btn btn-danger" onclick="autoControl('stop')">중지</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>프로파일</h3>
+        <select id="profileSelect" onchange="saveSettingsPartial({profile:this.value})">
+          <option value="safe">안전형 (10%/손절3%/익절7%/상위10)</option>
+          <option value="balanced" selected>균형형 (30%/손절5%/익절15%/상위20)</option>
+          <option value="aggressive">적극형 (50%/손절7%/익절25%/상위50)</option>
+          <option value="custom">직접 설정</option>
+        </select>
+      </div>
+      <div class="card">
+        <h3>Live Trading 전환 (2단계 확인)</h3>
+        <div class="small">실거래는 실제 자산으로 주문이 실행되며 손실이 발생할 수 있습니다.</div>
+        <button class="btn btn-danger" style="margin-top:10px" onclick="startLiveStep1()">Live Trading 전환 시작</button>
+        <div id="liveStep2Box" style="display:none;margin-top:10px">
+          <label>관리자 PIN</label>
+          <input id="adminPinLive" type="password">
+          <button class="btn btn-danger" style="margin-top:10px" onclick="confirmLiveStep2()">2단계 확인 - Live 활성화</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Kill Switch</h3>
+        <button class="btn btn-danger" onclick="killSwitch()">즉시 전체 중단 (Kill Switch)</button>
+      </div>
+      <div class="card">
+        <h3>실시간 신호 (TTM Squeeze · Triple Screen · Kelly 비중)</h3>
+        <div class="small">S/A 등급(70점 이상)만 자동 진입 후보가 되고, F등급은 진입하지 않습니다. 참고용 데이터이며 투자 조언이 아닙니다.</div>
+        <div id="signalList" class="coin-list" style="margin-top:8px"></div>
+      </div>
+      <div class="card">
+        <h3>현재 포지션</h3>
+        <div id="positionList" class="coin-list"></div>
+      </div>
+    </section>
+
+    <!-- 전체 코인 선택 -->
+    <section id="tab-coins" class="tabpage">
+      <div class="section-title">전체 코인 선택</div>
+      <div class="card">
+        <input id="coinSearch" placeholder="코인 검색 (예: BTC)" oninput="renderCoinList()">
+        <div class="morenav" style="margin-top:10px">
+          <span class="chip" onclick="selectTop(10)">상위 10개</span>
+          <span class="chip" onclick="selectTop(20)">상위 20개</span>
+          <span class="chip" onclick="selectTop(50)">상위 50개</span>
+          <span class="chip" onclick="selectAll()">전체 선택</span>
+          <span class="chip" onclick="deselectAll()">전체 해제</span>
+        </div>
+        <div class="small" id="coinSummary" style="margin-top:8px"></div>
+        <div class="disclaimer">전체 코인 자동매매는 급등락, 저유동성, 스프레드 확대 위험이 크므로 반드시 Paper Trading과 소액 테스트 후 사용하세요.</div>
+      </div>
+      <div class="card">
+        <div id="coinList" class="coin-list"></div>
+      </div>
+    </section>
+
+    <!-- 체결 내역 -->
+    <section id="tab-trades" class="tabpage">
+      <div class="section-title">체결 내역</div>
+      <div class="card"><div id="tradesList" class="coin-list"></div></div>
+    </section>
+
+    <!-- 분석 -->
+    <section id="tab-analysis" class="tabpage">
+      <div class="section-title">분석 (참고용 데이터)</div>
+      <div class="card">
+        <h3>요약</h3>
+        <div class="grid2">
+          <div class="stat"><span class="label">총 거래 수</span><span class="value" id="anaTotal">-</span></div>
+          <div class="stat"><span class="label">승률</span><span class="value" id="anaWinRate">-</span></div>
+          <div class="stat"><span class="label">평균 수익</span><span class="value" id="anaAvgWin">-</span></div>
+          <div class="stat"><span class="label">평균 손실</span><span class="value" id="anaAvgLoss">-</span></div>
+        </div>
+      </div>
+      <div class="card"><h3>코인별 손익</h3><div id="anaByCoin" class="coin-list"></div></div>
+      <div class="disclaimer">위 분석 결과는 투자 조언이 아니라 참고용 데이터입니다.</div>
+    </section>
+
+    <!-- 알림 설정 -->
+    <section id="tab-notify" class="tabpage">
+      <div class="section-title">알림 설정</div>
+      <div class="card">
+        <div class="row"><span class="k">텔레그램 연결 상태</span><span class="badge" id="notifyTelegramStatus">확인 필요</span></div>
+        <button class="btn btn-outline" style="margin-top:10px" onclick="sendTestTelegram()">테스트 알림 보내기</button>
+      </div>
+      <div class="card">
+        <h3>알림 종류</h3>
+        <div class="row"><span class="k">매수 알림</span><input type="checkbox" id="notifyBuy" checked onchange="saveNotifySettings()"></div>
+        <div class="row"><span class="k">매도 알림</span><input type="checkbox" id="notifySell" checked onchange="saveNotifySettings()"></div>
+        <div class="row"><span class="k">손절/익절 알림</span><input type="checkbox" id="notifyStopTp" checked onchange="saveNotifySettings()"></div>
+        <div class="row"><span class="k">주문 실패 알림</span><input type="checkbox" id="notifyFail" checked onchange="saveNotifySettings()"></div>
+        <div class="row"><span class="k">오류 알림</span><input type="checkbox" id="notifyError" checked onchange="saveNotifySettings()"></div>
+        <div class="row"><span class="k">복구 알림</span><input type="checkbox" id="notifyRecovery" checked onchange="saveNotifySettings()"></div>
+      </div>
+    </section>
+
+    <!-- 로그 -->
+    <section id="tab-logs" class="tabpage">
+      <div class="section-title">로그</div>
+      <div class="card"><div id="logsList" class="coin-list"></div></div>
+    </section>
+
+    <!-- 오류/복구 센터 -->
+    <section id="tab-errors" class="tabpage">
+      <div class="section-title">오류 · 복구 센터</div>
+      <div class="card">
+        <button class="btn btn-outline" onclick="runSelfHealing()">수동 자가진단 실행</button>
+        <div id="healingResult" class="small" style="margin-top:8px"></div>
+      </div>
+      <div class="card"><h3>최근 오류</h3><div id="errorList" class="coin-list"></div></div>
+      <div class="card">
+        <h3>패치 리포트</h3>
+        <div id="patchList" class="coin-list"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="bottomnav">
+    <button class="navbtn active" data-tab="dashboard" onclick="showTab('dashboard')"><span class="ico">🏠</span>대시보드</button>
+    <button class="navbtn" data-tab="auto" onclick="showTab('auto')"><span class="ico">🤖</span>자동매매</button>
+    <button class="navbtn" data-tab="coins" onclick="showTab('coins')"><span class="ico">🪙</span>코인</button>
+    <button class="navbtn" data-tab="trades" onclick="showTab('trades')"><span class="ico">📜</span>체결</button>
+    <button class="navbtn" data-tab="more" onclick="toggleMore()"><span class="ico">☰</span>더보기</button>
+  </nav>
+
+  <div id="moreMenu" style="display:none;position:fixed;bottom:64px;left:50%;transform:translateX(-50%);max-width:480px;width:100%;background:#141c2f;border:1px solid #232d44;border-radius:16px 16px 0 0;padding:12px 16px;z-index:40;">
+    <div class="morenav">
+      <span class="chip" onclick="showTab('connect')">API 연결</span>
+      <span class="chip" onclick="showTab('manual')">수동매매</span>
+      <span class="chip" onclick="showTab('analysis')">분석</span>
+      <span class="chip" onclick="showTab('notify')">알림 설정</span>
+      <span class="chip" onclick="showTab('logs')">로그</span>
+      <span class="chip" onclick="showTab('errors')">오류·복구</span>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" style="display:none;"></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
