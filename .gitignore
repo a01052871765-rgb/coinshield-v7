@@ -1,0 +1,5 @@
+.env
+data/*.json
+data/backups/*
+logs/*
+node_modules/

@@ -1,0 +1,21 @@
+{
+  "name": "coinshield-v7-stable-pro",
+  "version": "7.0.0",
+  "description": "CoinShield v7 Stable Pro - Bithumb 자동매매 시스템 (Paper Trading 기본, 실전형 안전장치 포함)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "express": "^4.19.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "jsonwebtoken": "^9.0.2",
+    "uuid": "^9.0.1",
+    "node-fetch": "^2.7.0",
+    "express-rate-limit": "^7.4.0",
+    "ws": "^8.18.0"
+  }
+}
