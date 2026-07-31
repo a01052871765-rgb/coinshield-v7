@@ -1,0 +1,32 @@
+{
+  "mode": "PAPER",
+  "profile": "balanced",
+  "profiles": {
+    "safe":     { "investRatio": 0.10, "stopLoss": 0.03, "takeProfit": 0.07, "topCount": 10 },
+    "balanced": { "investRatio": 0.30, "stopLoss": 0.05, "takeProfit": 0.15, "topCount": 20 },
+    "aggressive": { "investRatio": 0.50, "stopLoss": 0.07, "takeProfit": 0.25, "topCount": 50 }
+  },
+  "custom": {
+    "investRatio": 0.30,
+    "stopLoss": 0.05,
+    "takeProfit": 0.15,
+    "dailyLossLimitPercent": 3,
+    "checkIntervalSec": 15,
+    "maxConcurrentPositions": 5,
+    "maxPerCoinKrw": 200000
+  },
+  "selectedMarkets": [],
+  "topVolumeCount": 20,
+  "excludeCaution": true,
+  "excludeLowLiquidity": true,
+  "excludeHighSpread": true,
+  "autoStartAfterConnect": false,
+  "notifications": {
+    "buy": true,
+    "sell": true,
+    "stopTakeProfit": true,
+    "orderFail": true,
+    "error": true,
+    "recovery": true
+  }
+}
